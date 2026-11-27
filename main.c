@@ -29,10 +29,11 @@ int main(void)
             printf("\n");
             break;
         }
-        /* Parse command */
-        Command cmd;
 
-        int result = parse_command(input, &cmd);
+        /* Parse pipeline */
+        Pipeline pipeline;
+
+        int result = parse_pipeline(input, &pipeline);
 
         if (result == -1)
         {
@@ -44,16 +45,31 @@ int main(void)
             continue;
         }
 
-        /* Handle built-in commands */
-        if (handle_builtin(&cmd))
+        /* Single command */
+        if (pipeline.count == 1)
         {
-            continue;
+            Command *cmd = &pipeline.commands[0];
+
+            if (handle_builtin(cmd))
+            {
+                continue;
+            }
+
+            execute_command(cmd);
         }
 
-        /* Execute external command */
-        execute_command(&cmd);
+        /* One pipe: two commands */
+        else if (pipeline.count == 2)
+        {
+            execute_pipeline(&pipeline);
+        }
 
-        
+        /* More than one pipe: not supported yet */
+        else
+        {
+            fprintf(stderr,
+                    "Currently only one pipe is supported\n");
+        }
     }
 
     return 0;

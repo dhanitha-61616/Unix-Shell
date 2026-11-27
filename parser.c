@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include "shell.h"
 
 int parse_command(char *input, Command *cmd)
@@ -165,6 +166,45 @@ int parse_command(char *input, Command *cmd)
     }
 
     cmd->args[cmd->arg_count] = NULL;
+
+    return 1;
+}
+
+
+int parse_pipeline(char *input, Pipeline *pipeline)
+{
+    memset(pipeline, 0, sizeof(*pipeline));
+
+    char *saveptr = NULL;
+    char *token = strtok_r(input, "|", &saveptr);
+
+    while (token != NULL)
+    {
+        if (pipeline->count >= MAX_COMMANDS)
+        {
+            fprintf(stderr, "Error: Too many pipeline commands\n");
+            return -1;
+        }
+
+        int result = parse_command(
+            token,
+            &pipeline->commands[pipeline->count]
+        );
+
+        if (result != 1)
+        {
+            return -1;
+        }
+
+        pipeline->count++;
+
+        token = strtok_r(NULL, "|", &saveptr);
+    }
+
+    if (pipeline->count == 0)
+    {
+        return 0;
+    }
 
     return 1;
 }
