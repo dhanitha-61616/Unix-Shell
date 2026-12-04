@@ -9,6 +9,8 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <fcntl.h>
+#include <signal.h>
+#include <errno.h>
 
 #define BLUE "\033[34m"
 #define RESET "\033[0m"
@@ -23,6 +25,7 @@ typedef struct
 
     char *args[MAX_ARGS];
     int arg_count;
+    bool args_allocated[MAX_ARGS];
 
     char *input_file;
     char *output_file;
@@ -51,13 +54,16 @@ int parse_command(char *input, Command *cmd);
 int parse_pipeline(char *input, Pipeline *pipeline);
 
 /* Built-ins */
-int handle_builtin(Command *cmd);
+int handle_builtin(Command *cmd , int *status);
 
 /* Redirection */
 int apply_redirections(Command *cmd);
 
 /* Execution */
-void execute_command(Command *cmd);
-void execute_pipeline(Pipeline *pipeline);
+int execute_command(Command *cmd);
+int execute_pipeline(Pipeline *pipeline);
+
+int expand_status(Command *cmd, int last_exit_status);
+void free_expanded_args(Command *cmd);
 
 #endif
